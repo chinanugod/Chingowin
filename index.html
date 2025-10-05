@@ -1,0 +1,129 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Chingowin - Play2Earn</title>
+
+    <!-- Styles -->
+    <link rel="stylesheet" type="text/css" href="style.css" />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;600&display=swap"
+      rel="stylesheet"
+    />
+  </head>
+  <body>
+    <header>
+      <h1>🎲 Chingowin</h1>
+
+      <div class="slider-wrapper">
+        <div class="slider" id="slider">
+          <div class="slide">
+            Earn free tokens to promote your business!
+            <strong>Chingo</strong> is the native currency of this platform —
+            empowering all users to scale their identities and monetize ordinary
+            links.
+          </div>
+          <div class="slide">
+            <em>How to earn?</em> Play the Guess Game, complete daily tasks, and
+            stay active.
+          </div>
+          <div class="slide">
+            Future updates will make Chingo convertible to popular
+            cryptocurrencies like <strong>BTC</strong>, <strong>PI</strong>,
+            <strong>XRP</strong>, <strong>SOL</strong>, and
+            <strong>X Empire</strong>. Stack up now!
+          </div>
+          <div class="slide">
+            Win streaks unlock <strong>🔥 Challenge Mode</strong> for extra fun!
+          </div>
+        </div>
+
+        <!-- Arrows -->
+        <button class="nav-btn prev" id="prevSlide">⟵</button>
+        <button class="nav-btn next" id="nextSlide">⟶</button>
+      </div>
+    </header>
+
+    <main class="container">
+      <!-- Player choice -->
+      <section class="player-choice">
+        <h2>Make Your Choice</h2>
+        <div class="choice-buttons">
+          <button id="highBtn" aria-label="Choose High">HIGH</button>
+          <span class="or-text">OR</span>
+          <button id="lowBtn" aria-label="Choose Low">LOW</button>
+        </div>
+      </section>
+
+      <!-- Guess input -->
+      <section id="guessArea" style="display: none">
+        <label for="guessInput">Enter your number:</label>
+        <input
+          type="number"
+          id="guessInput"
+          placeholder="Pick a number"
+          min="0"
+          max="30"
+        />
+        <button id="guessBtn">GUESS</button>
+      </section>
+
+      <!-- Feedback messages -->
+      <p id="message" role="alert"></p>
+
+      <!-- Replay -->
+      <button id="replayBtn" style="display: none">Replay</button>
+
+      <!-- Replay at 0 Options -->
+      <div id="noPointsOptions" style="display: none">
+        <p>Your Chingo balance is 0. To get more coins:</p>
+        <button id="shareBtn">🔗 Share App</button>
+        <button id="referBtn">👥 Refer a Friend</button>
+        <button id="taskBtn">🎯 Go to Task</button>
+      </div>
+
+      <!-- Player stats -->
+      <section id="playerStats">
+        <h3>📊 Player Stats</h3>
+        <p><strong>Chingo:</strong> <span id="points">0</span></p>
+        <p><strong>Winning Streak:</strong> <span id="streak">0</span></p>
+        <p>
+          <strong>Challenge Tokens:</strong>
+          <span id="challengeTokens">0</span>
+        </p>
+      </section>
+
+      <!-- Challenge Mode -->
+      <section id="challengeMode" style="display: none">
+        <h3>🔥 Challenge Mode Available!</h3>
+        <p>You unlocked a Challenge Token. Use it anytime before it expires.</p>
+        <button id="challengeBtn">Start Challenge</button>
+      </section>
+    </main>
+
+    <!-- History -->
+    <aside id="history">
+      <h4>📜 Last 10 Results</h4>
+      <div class="history-box">
+        <ul id="historyList"></ul>
+      </div>
+    </aside>
+
+    <!-- Compact Check-in & Task Buttons -->
+    <div class="quick-actions">
+      <button id="checkInBtn" class="mini-btn">
+        🗓 Check-In<span id="checkBadge" class="badge">(1)</span>
+      </button>
+      <button id="taskBtn" class="mini-btn">
+        🎯 Tasks<span id="taskBadge" class="badge">(4)</span>
+      </button>
+    </div>
+
+    <footer>
+      <p>© 2025 Chingowin. Play responsibly & have fun!</p>
+    </footer>
+
+    <script src="script.js"></script>
+  </body>
+</html>

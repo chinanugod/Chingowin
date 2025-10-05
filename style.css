@@ -1,0 +1,378 @@
+/* Reset */
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+body {
+    background: linear-gradient(135deg, #1e3c72, #2a5298);
+    font-family: 'Poppins', sans-serif;
+    padding: 40px;
+    color: #fff;
+    text-align: center;
+    min-height: 100vh;
+}
+
+/* Header */
+header {
+  margin-bottom: 30px;
+}
+
+header h1 {
+  font-size: 2.5rem;
+  margin-bottom: 0px;
+}
+
+header p {
+  font-size: 1rem;
+  max-width: 400px;
+  margin: 0 auto;
+  line-height: 1.5;
+}
+
+.slider-container {
+  position: relative;
+  width: 100%;
+  overflow: hidden;
+  margin: 0 auto;
+}
+
+.slider {
+  display: flex;
+  transition: transform 0.6s ease;
+  width: 100%;
+}
+
+.slide {
+  flex: 0 0 100%;
+  background: rgba(216, 146, 216, 0.15);
+  border-radius: 12px;
+  padding: 1rem;
+  color: #eee;
+  font-size: 0.95rem;
+  line-height: 1.4;
+  box-sizing: border-box;
+}
+
+/* Navigation buttons positioned below */
+.nav-controls {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-top: 0.6rem;
+  padding: 0 0.5rem;
+}
+
+.nav-btn {
+  background: rgba(216, 146, 216, 0.15);
+  border: none;
+  color: white;
+  font-size: 1.3rem;
+  padding: 0.4rem 0.6rem;
+  border-radius: 50%;
+  cursor: pointer;
+  transition: background 0.3s;
+}
+.nav-btn:hover {
+  background: rgba(255, 255, 255, 0.3);
+}
+
+.prev {
+  left: 10px;
+}
+.next {
+  right: 10px;
+}
+
+
+.container {
+  max-width: 500px;
+  margin: auto;
+  background: rgba(255, 255, 255, 0.1);
+  border-radius: 12px;
+  padding: 20px;
+  box-shadow: 0 6px 15px rgba(0, 0, 0, 0.3);
+}
+
+.player-choice {
+  margin-top: 6px;
+  padding: 15px;
+  max-width: 400px;
+  background: rgba(255, 255, 255, 0.1);
+  margin-left: auto;
+  margin-right: auto;
+  border-radius: 8px;
+}
+
+/* Game area */
+h2 {
+  margin: 20px 0;
+  font-size: 1.8rem;
+}
+
+button {
+  padding: 12px 25px;
+  border-radius: 8px;
+  font-size: 1rem;
+  font-weight: bold;
+  border: none;
+  cursor: pointer;
+  transition: transform 0.2s ease, box-shadow 0.2s ease;
+}
+
+button:hover {
+  transform: scale(1.05);
+  box-shadow: 0 4px 12px rgba(0,0,0,0.3);
+}
+
+/* Choice buttons */
+h3 button {
+  margin: 5px;
+  padding: 10px 20px;
+  font-size: 1rem;
+  border: none;
+  border-radius: 8px 0;
+  cursor: pointer;
+  background-color: #ff9800;
+  color: #fff;
+  transition: 0.7s;
+}
+
+.or-text {
+  margin: 0 10px;
+  font-weight: bold;
+  color: #fff176;
+  font-size: 1.1rem;
+}
+
+h3 button:hover {
+  background-color: #a9e933;
+}
+
+#guessArea {
+  margin-top: 20px;
+  animation: fadeIn 0.7s ease-in-out;
+}
+
+@keyframes fadeIn {
+  from { opacity: 0; transform: scale(0.95); }
+  to { opacity: 1; transform: scale(1); }
+}
+
+/* Input + Guess button */
+#guessInput {
+  border: none;
+  margin-top: 20px;
+  padding: 10px;
+  font-size: 1rem;
+  border-radius: 6px;
+}
+
+#guessBtn {
+  margin-left: 10px;
+  padding: 10px 20px;
+  background-color: #4caf50;
+  border: none;
+  border-radius: 6px;
+  cursor: pointer;
+  color: #fff;
+  transition: 0.3s;
+}
+
+#guessBtn:hover {
+  background-color: #388e3c;
+}
+
+/* Replay button */
+#replayBtn {
+  margin-top: 20px;
+  padding: 10px 25px;
+  background-color: #2196f3;
+  border: none;
+  border-radius: 6px;
+  color: #fff;
+  font-size: 1rem;
+  cursor: pointer;
+  transition: 0.3;
+}
+
+#replayBtn:hover {
+  background-color: #1769aa;
+}
+
+/* Message output */
+#message {
+  margin-top: 20px;
+  font-size: 1.2rem;
+  font-weight: bold;
+}
+
+/* Winning style */
+.win {
+  color: #4caf50;
+}
+
+/* Losing style */
+.lose {
+  color: #f44336;
+}
+
+/* Neutral / info style */
+.notice {
+  color: #ffeb3b;
+}
+
+/* 🎉 Splash animation */
+@keyframes splash {
+  0%   { transform: scale(1); opacity: 1; }
+  40%  { transform: scale(1.4); opacity: 0.9; }
+  60%  { transform: scale(0.9); opacity: 1; }
+  80%  { transform: scale(1.2); opacity: 0.95; }
+  100% { transform: scale(1); opacity: 1; }
+}
+.splash { animation: splash 0.6s ease-out; }
+
+/* ❌ Shake animation */
+@keyframes shake {
+  0%   { transform: translateX(0); }
+  20%  { transform: translateX(-8px); }
+  40%  { transform: translateX(8px); }
+  60%  { transform: translateX(-6px); }
+  80%  { transform: translateX(6px); }
+  100% { transform: translateX(0); }
+}
+.shake { animation: shake 0.5s ease; }
+
+#noPointsOptions {
+  margin-top: 15px;
+  padding: 10px;
+  border: 1px dashed #ccc;
+  border-radius: 10px;
+  background: #f9f9f9;
+}
+
+#noPointsOptions button {
+  margin: 5px;
+  padding: 8px 12px;
+  border: none;
+  border-radius: 8px;
+  background: #0077ff;
+  color: white;
+  cursor: pointer;
+  font-size: 0.9rem;
+}
+
+#noPointsOptions button:hover {
+  background: #005fcc;
+}
+
+
+/* History box */
+#history {
+  margin-top: 30px;
+  padding: 15px;
+  background: rgba(255, 255, 255, 0.1);
+  border-radius: 8px;
+  max-width: 400px;
+  margin-left: auto;
+  margin-right: auto;
+  text-align: left;
+}
+
+#history h4 {
+  margin-bottom: 10px;
+  font-size: 1.2rem;
+  color: #ffeb3b;
+  text-align: center;
+}
+
+#historyList {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+}
+
+#historyList li {
+  background: rgba(0, 0, 0, 0.3);
+  padding: 4px 6px;
+  margin-bottom: 6px;
+  border-radius: 5px;
+  font-size: 0.95rem;
+}
+
+@keyframes slideInFade {
+  from { opacity: 0; transform: translateX(20px); }
+  to   { opacity: 1; transform: translateX(0); }
+}
+.slide-in { animation: slideInFade 0.45s ease forwards; }
+
+#historyList li.win-log { color: #4caf50; font-weight: bold; }
+#historyList li.lose-log { color: #f44336; font-weight: bold; }
+
+/* --- Player stats (scoreboard) --- */
+#playerStats {
+  margin-top: 20px;
+  padding: 12px;
+  background: rgba(0, 0, 0, 0.25);
+  border-radius: 8px;
+  max-width: 300px;
+  margin-left: auto;
+  margin-right: auto;
+  text-align: left;
+  font-size: 1rem;
+}
+
+#playerStats p { margin: 6px 0; }
+#playerStats strong { color: #ffeb3b; }
+
+/* --- Challenge Mode --- */
+#challengeMode {
+  margin-top: 20px;
+  padding: 15px;
+  background: rgba(255, 152, 0, 0.15);
+  border: 2px dashed #ff9800;
+  border-radius: 10px;
+  max-width: 400px;
+  margin-left: auto;
+  margin-right: auto;
+  text-align: center;
+  animation: pulseBox 1s infinite alternate;
+}
+
+#challengeMode h3 {
+  color: #ff9800;
+  margin-bottom: 12px;
+}
+
+#challengeBtn {
+  padding: 12px 20px;
+  background: #ff9800;
+  color: #fff;
+  border-radius: 6px;
+  font-weight: bold;
+  cursor: pointer;
+  transition: background 0.3s;
+}
+
+#challengeBtn:hover {
+  background: #e65100;
+}
+
+@keyframes pulseBox {
+  from { box-shadow: 0 0 5px #ff9800; }
+  to   { box-shadow: 0 0 20px #ff9800; }
+}
+
+/* Mobile tweaks */
+@media (max-width: 600px) {
+  h3 {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+  }
+  #guessInput {
+    width: 100%;
+    margin-bottom: 10px;
+  }
+}
