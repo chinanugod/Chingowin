@@ -376,3 +376,46 @@ h3 button:hover {
     margin-bottom: 10px;
   }
 }
+
+/* ============ MINING DASHBOARD ============ */
+#miningDashboard {
+  background: rgba(255, 255, 255, 0.05);
+  border-radius: 12px;
+  padding: 1rem;
+  text-align: center;
+  margin-top: 1rem;
+  color: #fff;
+  box-shadow: 0 0 10px rgba(255, 255, 255, 0.1);
+}
+
+#miningDashboard h2 {
+  margin-bottom: 0.5rem;
+  color: #ffc107;
+}
+
+.timer-box {
+  font-size: 1.8rem;
+  font-weight: 600;
+  margin: 0.6rem 0;
+  color: #00ffae;
+}
+
+.mining-btn {
+  background: linear-gradient(90deg, #ff7f50, #ffb347);
+  border: none;
+  color: white;
+  font-weight: 600;
+  padding: 0.6rem 1.2rem;
+  border-radius: 25px;
+  cursor: pointer;
+  transition: 0.3s;
+}
+.mining-btn:hover {
+  transform: scale(1.05);
+}
+
+.mining-note {
+  font-size: 0.85rem;
+  color: #bbb;
+  margin-top: 0.5rem;
+}

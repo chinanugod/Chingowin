@@ -100,30 +100,46 @@
         <p>You unlocked a Challenge Token. Use it anytime before it expires.</p>
         <button id="challengeBtn">Start Challenge</button>
       </section>
-    </main>
 
-    <!-- History -->
-    <aside id="history">
-      <h4>📜 Last 10 Results</h4>
-      <div class="history-box">
-        <ul id="historyList"></ul>
+      <!-- History -->
+      <aside id="history">
+        <h4>📜 Last 10 Results</h4>
+        <div class="history-box">
+          <ul id="historyList"></ul>
+        </div>
+      </aside>
+
+      <!-- Compact Check-in & Task Buttons -->
+      <div class="quick-actions">
+        <button id="checkInBtn" class="mini-btn">
+          🗓 Check-In<span id="checkBadge" class="badge">(1)</span>
+        </button>
+        <button id="taskBtn" class="mini-btn">
+          🎯 Tasks<span id="taskBadge" class="badge">(4)</span>
+        </button>
       </div>
-    </aside>
 
-    <!-- Compact Check-in & Task Buttons -->
-    <div class="quick-actions">
-      <button id="checkInBtn" class="mini-btn">
-        🗓 Check-In<span id="checkBadge" class="badge">(1)</span>
-      </button>
-      <button id="taskBtn" class="mini-btn">
-        🎯 Tasks<span id="taskBadge" class="badge">(4)</span>
-      </button>
-    </div>
+      <!-- Chingo Mining Dashboard -->
+      <section id="miningDashboard" class="dashboard">
+        <h2>⛏️ Chingo Mining</h2>
+        <p id="miningStatus">Mining inactive</p>
+
+        <div id="miningTimer" class="timer-box">24:00:00</div>
+
+        <button id="startMiningBtn" class="mining-btn">Start Mining</button>
+
+        <p class="mining-note">
+          Earn <strong>10 Chingo/hr</strong> — stay consistent to boost your
+          streak!
+        </p>
+      </section>
+    </main>
 
     <footer>
       <p>© 2025 Chingowin. Play responsibly & have fun!</p>
     </footer>
 
     <script src="script.js"></script>
+    <script src="mining.js"></script>
   </body>
 </html>
