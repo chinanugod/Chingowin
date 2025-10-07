@@ -17,7 +17,67 @@ function updateStats() {
   localStorage.setItem("chingowin_points", points);
   localStorage.setItem("chingowin_streak", streak);
   localStorage.setItem("chingowin_tokens", tokens);
+
+  // show no-points options when points is 0
+  const noPoints = document.getElementById("noPointsOptions");
+  if (noPoints) {
+    noPoints.style.display = points <= 0 ? "block" : "none";
+  }
 }
+
+// ============ SLIDER (auto + manual) ============
+(function initSlider() {
+  const slider = document.getElementById("slider");
+  const prevBtn = document.getElementById("prevSlide");
+  const nextBtn = document.getElementById("nextSlide");
+  const slides = slider ? slider.querySelectorAll(".slide") : [];
+  if (!slider || slides.length === 0) return;
+
+  let current = 0;
+  let autoInterval = null;
+  const AUTO_DELAY = 5000; // 5s
+
+  function goTo(index) {
+    current = (index + slides.length) % slides.length;
+    slider.style.transform = `translateX(-${current * 100}%)`;
+  }
+
+  function next() { goTo(current + 1); }
+  function prev() { goTo(current - 1); }
+
+  nextBtn && nextBtn.addEventListener("click", () => {
+    next();
+    restartAuto();
+  });
+  prevBtn && prevBtn.addEventListener("click", () => {
+    prev();
+    restartAuto();
+  });
+
+  function startAuto() {
+    if (autoInterval) clearInterval(autoInterval);
+    autoInterval = setInterval(next, AUTO_DELAY);
+  }
+  function stopAuto() {
+    if (autoInterval) clearInterval(autoInterval);
+    autoInterval = null;
+  }
+  function restartAuto() {
+    stopAuto();
+    startAuto();
+  }
+
+  // pause on hover (desktop)
+  slider.addEventListener("mouseenter", stopAuto);
+  slider.addEventListener("mouseleave", startAuto);
+
+  // init
+  goTo(0);
+  startAuto();
+
+  // make slider responsive on resize (keeps visual consistent)
+  window.addEventListener("resize", () => goTo(current));
+})();
 
 // ============ GUESS GAME ============
 const message = document.getElementById("message");
@@ -42,7 +102,8 @@ function renderHistory() {
   historyList.innerHTML = "";
   history.forEach((item) => {
     const li = document.createElement("li");
-    li.textContent = item;
+    li.textContent = item.text;
+    li.className = item.win ? "win-log slide-in" : "lose-log slide-in";
     historyList.appendChild(li);
   });
 }
@@ -50,36 +111,60 @@ function renderHistory() {
 highBtn.addEventListener("click", () => {
   choice = "high";
   guessArea.style.display = "block";
+  message.textContent = "You picked HIGH. Enter a number (1–30) and press GUESS.";
 });
+
 lowBtn.addEventListener("click", () => {
   choice = "low";
   guessArea.style.display = "block";
+  message.textContent = "You picked LOW. Enter a number (1–30) and press GUESS.";
 });
 
 guessBtn.addEventListener("click", () => {
-  const guess = parseInt(guessInput.value);
-  if (isNaN(guess) || guess < 0 || guess > 30) {
-    message.textContent = "Enter a valid number between 0 and 30.";
+  // ensure a choice was made
+  if (!choice) {
+    message.textContent = "Please choose HIGH or LOW first.";
+    message.className = "notice";
     return;
   }
 
-  const randomNum = Math.floor(Math.random() * 31);
+  const guess = parseInt(guessInput.value, 10);
+  // enforce 1..30 (0 was triggering wins previously; make 1 the minimum)
+  if (isNaN(guess) || guess < 1 || guess > 30) {
+    message.textContent = "Enter a valid number between 1 and 30.";
+    message.className = "lose";
+    return;
+  }
+
+  const randomNum = Math.floor(Math.random() * 31); // 0..30
   const isHigh = randomNum >= 15;
-  const playerWon =
-    (choice === "high" && isHigh && guess >= 15) ||
-    (choice === "low" && !isHigh && guess < 15);
+  // Player wins if they correctly predicted high/low
+  const playerWon = (choice === "high" && isHigh) || (choice === "low" && !isHigh);
+
+  // extra jackpot if player guessed the exact number
+  const jackpot = guess === randomNum;
 
   if (playerWon) {
     points += 10;
     streak++;
-    if (streak % 3 === 0) tokens++;
-    message.textContent = `🎉 You won! Number was ${randomNum}.`;
+    if (streak % 3 === 0) {
+      tokens++;
+    }
+    // bonus for exact guess
+    if (jackpot) {
+      points += 20; // extra reward
+      message.textContent = `🎉 JACKPOT! Exact match (${randomNum}) — Big win! +30 Chingo total.`;
+    } else {
+      message.textContent = `🎉 You won! Number was ${randomNum}. +10 Chingo.`;
+    }
+    message.className = "win splash";
   } else {
     streak = 0;
     message.textContent = `❌ You lost! Number was ${randomNum}.`;
+    message.className = "lose shake";
   }
 
-  saveHistory(`Guess: ${guess}, Num: ${randomNum} → ${playerWon ? "Win" : "Lose"}`);
+  saveHistory({ text: `Choice:${choice.toUpperCase()} Guess:${guess} Num:${randomNum} → ${playerWon || jackpot ? "Win" : "Lose"}`, win: playerWon || jackpot });
   renderHistory();
   updateStats();
   replayBtn.style.display = "block";
@@ -87,11 +172,14 @@ guessBtn.addEventListener("click", () => {
 
 replayBtn.addEventListener("click", () => {
   message.textContent = "";
+  message.className = "";
   guessInput.value = "";
   guessArea.style.display = "none";
   replayBtn.style.display = "none";
+  choice = null;
 });
 
+// initial render
 renderHistory();
 updateStats();
 
@@ -128,16 +216,6 @@ if (taskOptionBtn) {
   const miningReward = 240;
   let miningInterval = null;
 
-  // Dummy fallbacks (if not defined globally)
-  if (typeof window.points === "undefined") {
-    window.points = 0;
-  }
-  if (typeof window.updateStats === "undefined") {
-    window.updateStats = function () {
-      console.log(`💰 Total Chingo: ${window.points}`);
-    };
-  }
-
   // --- Resume or initialize mining ---
   const savedStartTime = localStorage.getItem("miningStartTime");
   if (savedStartTime) {
@@ -149,6 +227,7 @@ if (taskOptionBtn) {
       startBtn.disabled = true;
       updateMiningStatus();
     } else {
+      // mining already completed in past — remove saved timestamp
       localStorage.removeItem("miningStartTime");
     }
   }
@@ -156,14 +235,13 @@ if (taskOptionBtn) {
   startBtn.addEventListener("click", () => {
     if (miningActive) return;
     miningStartTime = new Date();
-    localStorage.setItem("miningStartTime", miningStartTime);
+    localStorage.setItem("miningStartTime", miningStartTime.toString());
     miningActive = true;
     statusEl.textContent = "⛏️ Mining started!";
     startBtn.disabled = true;
     updateMiningStatus();
   });
 
-  // --- Persistent visual timer with smooth resume ---
   function updateMiningStatus() {
     if (!miningActive) return;
 
@@ -178,8 +256,9 @@ if (taskOptionBtn) {
         miningActive = false;
         localStorage.removeItem("miningStartTime");
         statusEl.textContent = `✅ Mining complete! +${miningReward} Chingo earned!`;
-        window.points += miningReward;
-        window.updateStats();
+        // *** IMPORTANT: update the same points variable used across the app ***
+        points += miningReward;
+        updateStats();
         startBtn.disabled = false;
         timerEl.textContent = "00:00:00";
         return;

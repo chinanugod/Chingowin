@@ -16,7 +16,7 @@
     <header>
       <h1>🎲 Chingowin</h1>
 
-      <div class="slider-wrapper">
+      <div class="slider-container">
         <div class="slider" id="slider">
           <div class="slide">
             Earn free tokens to promote your business!
@@ -40,8 +40,12 @@
         </div>
 
         <!-- Arrows -->
-        <button class="nav-btn prev" id="prevSlide">⟵</button>
-        <button class="nav-btn next" id="nextSlide">⟶</button>
+        <button class="nav-btn prev" id="prevSlide" aria-label="Previous slide">
+          ⟵
+        </button>
+        <button class="nav-btn next" id="nextSlide" aria-label="Next slide">
+          ⟶
+        </button>
       </div>
     </header>
 
@@ -63,7 +67,7 @@
           type="number"
           id="guessInput"
           placeholder="Pick a number"
-          min="0"
+          min="1"
           max="30"
         />
         <button id="guessBtn">GUESS</button>

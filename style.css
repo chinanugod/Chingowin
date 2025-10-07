@@ -35,7 +35,8 @@ header p {
   position: relative;
   width: 100%;
   overflow: hidden;
-  margin: 0 auto;
+  margin: 0 auto 1rem;
+  max-width: 700px;
 }
 
 .slider {
@@ -55,16 +56,11 @@ header p {
   box-sizing: border-box;
 }
 
-/* Navigation buttons positioned below */
-.nav-controls {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  margin-top: 0.6rem;
-  padding: 0 0.5rem;
-}
-
+/* Navigation buttons positioned over slider */
 .nav-btn {
+  position: absolute;
+  top: 50%;
+  transform: translateY(-50%);
   background: rgba(216, 146, 216, 0.15);
   border: none;
   color: white;
@@ -73,6 +69,7 @@ header p {
   border-radius: 50%;
   cursor: pointer;
   transition: background 0.3s;
+  z-index: 10;
 }
 .nav-btn:hover {
   background: rgba(255, 255, 255, 0.3);
@@ -84,7 +81,6 @@ header p {
 .next {
   right: 10px;
 }
-
 
 .container {
   max-width: 500px;
@@ -250,6 +246,7 @@ h3 button:hover {
   border: 1px dashed #ccc;
   border-radius: 10px;
   background: #f9f9f9;
+  color: #000;
 }
 
 #noPointsOptions button {
@@ -266,7 +263,6 @@ h3 button:hover {
 #noPointsOptions button:hover {
   background: #005fcc;
 }
-
 
 /* History box */
 #history {
@@ -412,10 +408,4 @@ h3 button:hover {
 }
 .mining-btn:hover {
   transform: scale(1.05);
-}
-
-.mining-note {
-  font-size: 0.85rem;
-  color: #bbb;
-  margin-top: 0.5rem;
 }
