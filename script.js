@@ -1,292 +1,203 @@
-// --- Game Elements ---
-const highBtn = document.getElementById("highBtn");
-const lowBtn = document.getElementById("lowBtn");
-const guessBtn = document.getElementById("guessBtn");
-const guessInput = document.getElementById("guessInput");
-const message = document.getElementById("message");
-const replayBtn = document.getElementById("replayBtn");
-const guessArea = document.getElementById("guessArea");
-const historyList = document.getElementById("historyList");
+// ============ CORE GAME VARIABLES ============
+let points = parseInt(localStorage.getItem("chingowin_points")) || 0;
+let streak = parseInt(localStorage.getItem("chingowin_streak")) || 0;
+let tokens = parseInt(localStorage.getItem("chingowin_tokens")) || 0;
 
-// --- Auto Slider Logic ---
-let slideIndex = 0;
-const slides = document.querySelectorAll(".slide");
-const slider = document.getElementById("slider");
-const totalSlides = slides.length;
-const prevSlide = document.getElementById("prevSlide");
-const nextSlide = document.getElementById("nextSlide");
-
-function showSlide(index) {
-  if (index < 0) slideIndex = totalSlides - 1;
-  else if (index >= totalSlides) slideIndex = 0;
-  else slideIndex = index;
-
-  slider.style.transform = `translateX(-${slideIndex * 100}%)`;
-}
-
-// Auto-slide every 5 seconds
-setInterval(() => showSlide(slideIndex + 1), 5000);
-
-// Manual controls
-prevSlide.addEventListener("click", () => showSlide(slideIndex - 1));
-nextSlide.addEventListener("click", () => showSlide(slideIndex + 1));
-
-
-// NEW: Stats & Challenge elements
 const pointsEl = document.getElementById("points");
 const streakEl = document.getElementById("streak");
 const challengeBox = document.getElementById("challengeMode");
-const challengeBtn = document.getElementById("challengeBtn");
 
-// Handle Replay at 0 options
-const noPointsOptions = document.getElementById("noPointsOptions");
-const shareBtn = document.getElementById("shareBtn");
-const referBtn = document.getElementById("referBtn");
-const taskBtn = document.getElementById("taskBtn");
-
-// --- Player Data ---
-let playerChoice = null;
-let history = [];
-let points = 150; // starting balance
-let streak = 0;
-let tokens = 0; // Challenge Tokens
-
-// --- Utility: Set message with animations ---
-function setMessage(text, type) {
-  message.textContent = text;
-  message.className = "";
-  message.classList.add(type);
-
-  if (type === "win") {
-    message.classList.add("splash");
-  } else if (type === "lose") {
-    message.classList.add("shake");
-  }
-
-  message.addEventListener(
-    "animationend",
-    () => {
-      message.classList.remove("splash", "shake");
-    },
-    { once: true }
-  );
-}
-
-// --- Update Stats UI ---
+// ============ UI UPDATE ============
 function updateStats() {
   pointsEl.textContent = points;
   streakEl.textContent = streak;
-
-  // update tokens
-  document.getElementById("tokens").textContent = tokens;
-
-  // show challenge section if tokens available
+  document.getElementById("challengeTokens").textContent = tokens;
   challengeBox.style.display = tokens > 0 ? "block" : "none";
+
+  localStorage.setItem("chingowin_points", points);
+  localStorage.setItem("chingowin_streak", streak);
+  localStorage.setItem("chingowin_tokens", tokens);
 }
 
-// --- Handle Choice ---
-highBtn.addEventListener("click", () => {
-  playerChoice = "high";
-  setMessage("You picked HIGH (11 - 20). Enter your guess!", "notice");
-  guessArea.style.display = "block";
-});
+// ============ GUESS GAME ============
+const message = document.getElementById("message");
+const highBtn = document.getElementById("highBtn");
+const lowBtn = document.getElementById("lowBtn");
+const guessArea = document.getElementById("guessArea");
+const guessInput = document.getElementById("guessInput");
+const guessBtn = document.getElementById("guessBtn");
+const replayBtn = document.getElementById("replayBtn");
+const historyList = document.getElementById("historyList");
 
-lowBtn.addEventListener("click", () => {
-  playerChoice = "low";
-  setMessage("You picked LOW (1 - 10). Enter your guess!", "notice");
-  guessArea.style.display = "block";
-});
+let choice = null;
+let history = JSON.parse(localStorage.getItem("chingowin_history")) || [];
 
-// --- Handle Guess ---
-guessBtn.addEventListener("click", () => {
-  if (!playerChoice) {
-    setMessage("Pick HIGH or LOW first!", "notice");
-    return;
-  }
-
-    // Block play at 0 balance
-  if (points <= 0) {
-    setMessage("💰 You have 0 points. Replay to try again!", "lose");
-    handleZeroPoints();
-    guessArea.style.display = "none";
-    replayBtn.style.display = "inline-block"; // ✅ make replay visible
-    return;
-  }
-
-  const userNumber = parseInt(guessInput.value);
-
-  // Input validation
-  if (
-    playerChoice === "low" &&
-    (isNaN(userNumber) || userNumber < 1 || userNumber > 10)
-  ) {
-    setMessage("For LOW, enter a number between 1 and 15.", "notice");
-    return;
-  }
-  if (
-    playerChoice === "high" &&
-    (isNaN(userNumber) || userNumber < 11 || userNumber > 20)
-  ) {
-    setMessage("For HIGH, enter a number between 16 and 30.", "notice");
-    return;
-  }
-
-  // Generate random
-  let randomNum =
-    playerChoice === "low"
-      ? Math.floor(Math.random() * 10) + 1
-      : Math.floor(Math.random() * 10) + 11;
-
-  // Compare guess
-  if (userNumber === randomNum) {
-    setMessage(`🎉 Correct! The number was ${randomNum}`, "win");
-    updateHistory(`✅ Win with ${userNumber}`, true);
-
-    points += 10; // reward
-    streak += 1;
-
-    // reward a token at streak 2
-    if (streak === 2) {
-      tokens += 1;
-      setMessage("🔥 You unlocked a Challenge Token!", "win");
-    }
-  } else {
-    setMessage(`❌ Wrong! The number was ${randomNum}`, "lose");
-    updateHistory(`❌ Loss with ${userNumber} (Random: ${randomNum})`, false);
-
-    // Deduct points but lighter penalty
-    points -= 3;
-    if (points < 0) points = 0;
-
-    streak = 0; // reset streak
-  }
-
-  updateStats();
-  replayBtn.style.display = "inline-block";
-});
-
-// --- Replay ---
-replayBtn.addEventListener("click", () => {
-  playerChoice = null;
-  guessInput.value = "";
-  message.textContent = "";
-  replayBtn.style.display = "none";
-  guessArea.style.display = "none";
-});
-
-// Example placeholder actions
-shareBtn.addEventListener("click", () => {
-  alert("Shared! You earned +10 point.");
-  points += 10;
-  updateStats();
-  noPointsOptions.style.display = "none";
-});
-
-referBtn.addEventListener("click", () => {
-  alert("Referral recorded! You earned +30 points.");
-  points += 30;
-  updateStats();
-  noPointsOptions.style.display = "none";
-});
-
-taskBtn.addEventListener("click", () => {
-  alert("Task complete! You earned +20 points.");
-  points += 20;
-  updateStats();
-  noPointsOptions.style.display = "none";
-});
-
-// Show options when points reach 0
-function handleZeroPoints() {
-  replayBtn.style.display = "none";
-  noPointsOptions.style.display = "block";
-}
-
-// --- History ---
-function updateHistory(result, isWin) {
-  history.unshift({ text: result, win: isWin });
+function saveHistory(result) {
+  history.unshift(result);
   if (history.length > 10) history.pop();
+  localStorage.setItem("chingowin_history", JSON.stringify(history));
+}
 
+function renderHistory() {
   historyList.innerHTML = "";
-  history.forEach((item, idx) => {
+  history.forEach((item) => {
     const li = document.createElement("li");
-    li.classList.add(item.win ? "win-log" : "lose-log");
-    li.textContent = item.text;
-
-    if (idx === 0) {
-      li.classList.add("slide-in");
-      li.addEventListener(
-        "animationend",
-        () => li.classList.remove("slide-in"),
-        { once: true }
-      );
-    }
+    li.textContent = item;
     historyList.appendChild(li);
   });
 }
 
-// --- Challenge Button ---
-challengeBtn.addEventListener("click", () => {
-  if (tokens <= 0) {
-    setMessage("❌ You don’t have a Challenge Token!", "notice");
+highBtn.addEventListener("click", () => {
+  choice = "high";
+  guessArea.style.display = "block";
+});
+lowBtn.addEventListener("click", () => {
+  choice = "low";
+  guessArea.style.display = "block";
+});
+
+guessBtn.addEventListener("click", () => {
+  const guess = parseInt(guessInput.value);
+  if (isNaN(guess) || guess < 0 || guess > 30) {
+    message.textContent = "Enter a valid number between 0 and 30.";
     return;
   }
 
-  tokens -= 1; // use up a token
-  setMessage(
-    "🔥 Challenge Mode activated! (Next update will define gameplay)",
-    "notice"
-  );
+  const randomNum = Math.floor(Math.random() * 31);
+  const isHigh = randomNum >= 15;
+  const playerWon =
+    (choice === "high" && isHigh && guess >= 15) ||
+    (choice === "low" && !isHigh && guess < 15);
+
+  if (playerWon) {
+    points += 10;
+    streak++;
+    if (streak % 3 === 0) tokens++;
+    message.textContent = `🎉 You won! Number was ${randomNum}.`;
+  } else {
+    streak = 0;
+    message.textContent = `❌ You lost! Number was ${randomNum}.`;
+  }
+
+  saveHistory(`Guess: ${guess}, Num: ${randomNum} → ${playerWon ? "Win" : "Lose"}`);
+  renderHistory();
   updateStats();
+  replayBtn.style.display = "block";
 });
 
-// --- Init ---
+replayBtn.addEventListener("click", () => {
+  message.textContent = "";
+  guessInput.value = "";
+  guessArea.style.display = "none";
+  replayBtn.style.display = "none";
+});
+
+renderHistory();
 updateStats();
 
-// === Daily Check-in System ===
-
-// Data setup
-let lastCheckIn = localStorage.getItem("lastCheckInDate");
-let checkInStreak = parseInt(localStorage.getItem("checkInStreak")) || 0;
-
-const checkInBtn = document.getElementById("checkInBtn");
-const checkBadge = document.getElementById("checkBadge");
-
-// Update check-in badge (shows 🔴 if check-in available)
-function updateCheckInBadge() {
-  const today = new Date().toDateString();
-  if (lastCheckIn !== today) {
-    checkBadge.textContent = "!";
-    checkBadge.style.display = "inline";
-  } else {
-    checkBadge.style.display = "none";
-  }
-}
-updateCheckInBadge();
-
-// Handle daily check-in
-checkInBtn.addEventListener("click", () => {
-  const today = new Date().toDateString();
-
-  if (lastCheckIn === today) {
-    setMessage("✅ You already checked in today!", "notice");
-    return;
-  }
-
-  // New day check-in
-  checkInStreak += 1;
-  if (checkInStreak > 7) checkInStreak = 7;
-
-  // Calculate reward: starts at 100, +50 per streak day, max 400
-  const reward = 100 + (checkInStreak - 1) * 50;
-  points += reward;
-
-  // Store progress
-  lastCheckIn = today;
-  localStorage.setItem("lastCheckInDate", lastCheckIn);
-  localStorage.setItem("checkInStreak", checkInStreak);
-
-  setMessage(`🎁 Daily Check-in! +${reward} ${coinName}`, "win");
+// ============ CHECK-IN & TASKS ============
+document.getElementById("checkInBtn").addEventListener("click", () => {
+  points += 5;
+  message.textContent = "✅ Daily check-in complete! +5 Chingo";
   updateStats();
-  updateCheckInBadge();
 });
+document.getElementById("taskBtn").addEventListener("click", () => {
+  points += 10;
+  message.textContent = "🎯 Task completed! +10 Chingo";
+  updateStats();
+});
+
+const taskOptionBtn = document.getElementById("taskOptionBtn");
+if (taskOptionBtn) {
+  taskOptionBtn.addEventListener("click", () => {
+    points += 10;
+    message.textContent = "🎯 Task completed! +10 Chingo";
+    updateStats();
+  });
+}
+
+// ============ CHINGO MINING SYSTEM ============
+(() => {
+  const startBtn = document.getElementById("startMiningBtn");
+  const statusEl = document.getElementById("miningStatus");
+  const timerEl = document.getElementById("miningTimer");
+
+  let miningActive = false;
+  let miningStartTime = null;
+  const miningDuration = 24 * 60 * 60 * 1000; // 24 hours
+  const miningReward = 240;
+  let miningInterval = null;
+
+  // Dummy fallbacks (if not defined globally)
+  if (typeof window.points === "undefined") {
+    window.points = 0;
+  }
+  if (typeof window.updateStats === "undefined") {
+    window.updateStats = function () {
+      console.log(`💰 Total Chingo: ${window.points}`);
+    };
+  }
+
+  // --- Resume or initialize mining ---
+  const savedStartTime = localStorage.getItem("miningStartTime");
+  if (savedStartTime) {
+    const elapsed = Date.now() - new Date(savedStartTime);
+    if (elapsed < miningDuration) {
+      miningActive = true;
+      miningStartTime = new Date(savedStartTime);
+      statusEl.textContent = "⛏️ Mining in progress...";
+      startBtn.disabled = true;
+      updateMiningStatus();
+    } else {
+      localStorage.removeItem("miningStartTime");
+    }
+  }
+
+  startBtn.addEventListener("click", () => {
+    if (miningActive) return;
+    miningStartTime = new Date();
+    localStorage.setItem("miningStartTime", miningStartTime);
+    miningActive = true;
+    statusEl.textContent = "⛏️ Mining started!";
+    startBtn.disabled = true;
+    updateMiningStatus();
+  });
+
+  // --- Persistent visual timer with smooth resume ---
+  function updateMiningStatus() {
+    if (!miningActive) return;
+
+    if (miningInterval) clearInterval(miningInterval); // prevent duplicates
+    miningInterval = setInterval(() => {
+      const now = Date.now();
+      const elapsed = now - miningStartTime;
+      const remaining = miningDuration - elapsed;
+
+      if (remaining <= 0) {
+        clearInterval(miningInterval);
+        miningActive = false;
+        localStorage.removeItem("miningStartTime");
+        statusEl.textContent = `✅ Mining complete! +${miningReward} Chingo earned!`;
+        window.points += miningReward;
+        window.updateStats();
+        startBtn.disabled = false;
+        timerEl.textContent = "00:00:00";
+        return;
+      }
+
+      const hrs = Math.floor(remaining / 1000 / 60 / 60);
+      const mins = Math.floor((remaining / 1000 / 60) % 60);
+      const secs = Math.floor((remaining / 1000) % 60);
+      timerEl.textContent = `${hrs.toString().padStart(2, "0")}:${mins
+        .toString()
+        .padStart(2, "0")}:${secs.toString().padStart(2, "0")}`;
+    }, 1000);
+  }
+
+  // --- Visibility persistence: resumes instantly on tab switch ---
+  document.addEventListener("visibilitychange", () => {
+    if (document.visibilityState === "visible" && miningActive) {
+      updateMiningStatus(); // refresh display immediately
+    }
+  });
+})();
