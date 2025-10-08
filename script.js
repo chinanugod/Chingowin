@@ -111,60 +111,72 @@ function renderHistory() {
 highBtn.addEventListener("click", () => {
   choice = "high";
   guessArea.style.display = "block";
-  message.textContent = "You picked HIGH. Enter a number (1–30) and press GUESS.";
+  message.className = "notice";
+  message.textContent = "You picked HIGH. Enter a number (6–10) and press GUESS.";
 });
 
 lowBtn.addEventListener("click", () => {
   choice = "low";
   guessArea.style.display = "block";
-  message.textContent = "You picked LOW. Enter a number (1–30) and press GUESS.";
+  message.className = "notice";
+  message.textContent = "You picked LOW. Enter a number (1–5) and press GUESS.";
 });
 
 guessBtn.addEventListener("click", () => {
-  // ensure a choice was made
   if (!choice) {
-    message.textContent = "Please choose HIGH or LOW first.";
     message.className = "notice";
+    message.textContent = "Please choose HIGH or LOW first.";
     return;
   }
 
   const guess = parseInt(guessInput.value, 10);
-  // enforce 1..30 (0 was triggering wins previously; make 1 the minimum)
-  if (isNaN(guess) || guess < 1 || guess > 30) {
-    message.textContent = "Enter a valid number between 1 and 30.";
+  if (isNaN(guess) || guess < 1 || guess > 10) {
     message.className = "lose";
+    message.textContent = "Enter a valid number between 1 and 10.";
     return;
   }
 
-  const randomNum = Math.floor(Math.random() * 31); // 0..30
-  const isHigh = randomNum >= 15;
-  // Player wins if they correctly predicted high/low
-  const playerWon = (choice === "high" && isHigh) || (choice === "low" && !isHigh);
-
-  // extra jackpot if player guessed the exact number
-  const jackpot = guess === randomNum;
-
-  if (playerWon) {
-    points += 10;
-    streak++;
-    if (streak % 3 === 0) {
-      tokens++;
-    }
-    // bonus for exact guess
-    if (jackpot) {
-      points += 20; // extra reward
-      message.textContent = `🎉 JACKPOT! Exact match (${randomNum}) — Big win! +30 Chingo total.`;
-    } else {
-      message.textContent = `🎉 You won! Number was ${randomNum}. +10 Chingo.`;
-    }
-    message.className = "win splash";
-  } else {
-    streak = 0;
-    message.textContent = `❌ You lost! Number was ${randomNum}.`;
-    message.className = "lose shake";
+  // enforce zone-based guesses
+  if (choice === "high" && (guess < 6 || guess > 10)) {
+    message.className = "notice";
+    message.textContent = "Since you picked HIGH, choose a number between 6 and 10.";
+    return;
+  }
+  if (choice === "low" && (guess < 1 || guess > 5)) {
+    message.className = "notice";
+    message.textContent = "Since you picked LOW, choose a number between 1 and 5.";
+    return;
   }
 
-  saveHistory({ text: `Choice:${choice.toUpperCase()} Guess:${guess} Num:${randomNum} → ${playerWon || jackpot ? "Win" : "Lose"}`, win: playerWon || jackpot });
+  const randomNum = Math.floor(Math.random() * 10) + 1;
+
+  // win = exact number match within correct zone
+  const win = guess === randomNum;
+
+  if (win) {
+    points += 10;
+    streak++;
+
+    // Jackpot when reaching 2 consecutive wins
+    if (streak > 0 && streak % 2 === 0) {
+      tokens++;
+      message.className = "win splash";
+      message.textContent = `🎯 JACKPOT! 2 Wins in a row! (${randomNum}) +10 Chingo +1 Token`;
+    } else {
+      message.className = "win splash";
+      message.textContent = `🎉 Exact Match! You guessed ${guess} correctly. +10 Chingo.`;
+    }
+  } else {
+    streak = 0;
+    message.className = "lose shake";
+    message.textContent = `❌ Missed! Random number was ${randomNum}. Try again.`;
+  }
+
+  saveHistory({
+    text: `Choice:${choice.toUpperCase()} Guess:${guess} Num:${randomNum} → ${win ? "Win" : "Lose"}${streak % 2 === 0 && win ? " (Jackpot)" : ""}`,
+    win: win,
+  });
+
   renderHistory();
   updateStats();
   replayBtn.style.display = "block";
@@ -179,9 +191,10 @@ replayBtn.addEventListener("click", () => {
   choice = null;
 });
 
-// initial render
 renderHistory();
 updateStats();
+
+
 
 // ============ CHECK-IN & TASKS ============
 document.getElementById("checkInBtn").addEventListener("click", () => {
